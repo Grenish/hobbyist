@@ -1,4 +1,5 @@
 import 'day.dart';
+import 'reminders.dart';
 
 /// One habit. [from] is null for habits chosen at setup (they count for every
 /// day); [until] is the first day it no longer counts.
@@ -139,11 +140,13 @@ class AppData {
     Map<String, DayLog>? logs,
     Map<String, WeekReview>? reviews,
     Map<int, String>? commitments,
+    List<Reminder>? reminders,
     this.currency = '₹',
     this.look = Look.system,
   }) : logs = logs ?? {},
        reviews = reviews ?? {},
-       commitments = commitments ?? {};
+       commitments = commitments ?? {},
+       reminders = reminders ?? [];
 
   bool onboarded;
   DateTime startedOn;
@@ -157,6 +160,7 @@ class AppData {
 
   /// Keyed by rule number.
   final Map<int, String> commitments;
+  List<Reminder> reminders;
   String currency;
   Look look;
 
@@ -171,6 +175,7 @@ class AppData {
     'logs': {for (final e in logs.entries) e.key: e.value.toJson()},
     'reviews': {for (final e in reviews.entries) e.key: e.value.toJson()},
     'commitments': {for (final e in commitments.entries) '${e.key}': e.value},
+    'reminders': [for (final r in reminders) r.toJson()],
     'currency': currency,
     'look': look.name,
   };
@@ -196,6 +201,11 @@ class AppData {
       for (final e in (j['commitments'] as Map<String, dynamic>).entries)
         int.parse(e.key): e.value as String,
     },
+    // Saves from before 0.2 have none.
+    reminders: [
+      for (final r in j['reminders'] as List? ?? const [])
+        Reminder.fromJson(r as Map<String, dynamic>),
+    ],
     currency: j['currency'] as String? ?? '₹',
     look: Look.values.asNameMap()[j['look']] ?? Look.system,
   );

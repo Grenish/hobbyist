@@ -1,66 +1,96 @@
-# Hobbyist
+<p align="center">
+  <img src="docs/images/icon.webp" width="128" alt="Sprout, the Hobbyist mascot, wearing sunglasses">
+</p>
 
-A daily habit tracker with a weekly review, for Android and iOS. It covers the
-"2027 Personal Growth Tracker" spreadsheet: a daily log, a dashboard, Sunday
-reviews and ten rules. Everything is saved in one file on the device.
+<h1 align="center">Hobbyist</h1>
 
-- `lib/data`: habits, scores, streaks and storage, shared by both platforms
-- `lib/android`: the Material 3 Expressive design
-- `lib/ios`: the Liquid Glass design, drawn with `liquid_glass_widgets`
-- `lib/shared`: rings, calendar, charts and Sprout, the onboarding character
-- `tool/sprout`: the Blender script Sprout is rendered with. Run
-  `tool/sprout/build.sh` after changing it to renew `assets/sprout`
-  and the app icons
+<p align="center">
+  Grow a little every day. A few good habits, and one honest look back on Sunday.<br>
+  For Android and iPhone. No account, and your data stays on your phone.
+</p>
 
-## Run on a phone or emulator
+<p align="center">
+  <a href="https://github.com/Grenish/hobbyist/releases/latest"><b>Download the latest version</b></a>
+</p>
 
-Connect an Android device or start an Android emulator. For iOS, use a Mac
-with Xcode and connect an iPhone or start the iOS Simulator.
+<p align="center">
+  <img src="docs/images/android-today.webp" width="250" alt="Today's habits on Android, three of five done">
+  <img src="docs/images/android-progress.webp" width="250" alt="A year of progress on Android">
+  <img src="docs/images/android-reviews.webp" width="250" alt="Weekly reviews on Android">
+</p>
 
-```sh
-flutter pub get
-flutter devices
-flutter run
-```
+## What it does
 
-If multiple devices are available, use `flutter run -d <device-id>`.
+- **Tick off your day.** Up to eight habits on one screen. Finish them all for a
+  perfect day, and keep the streak going.
+- **See your progress.** Your average, your best streak and every month of the
+  year at a glance.
+- **Look back on Sunday.** Ten minutes to write down what went well, what didn't,
+  what to improve and how much money you saved.
+- **Live by ten rules.** From "Never miss twice" to "Protect attention". Write
+  your own promise under each one.
+- **Get reminded.** For one habit, the whole day or your weekly review, on the
+  days and at the time you pick, in your own words. Tap Done on the reminder to
+  tick the habit off.
+- **Use it from your home screen.** Tick habits off on a widget without opening
+  the app, or let Sprout cheer you on.
 
-To see the iOS design on an Android device (debug builds only):
+## Meet Sprout
 
-```sh
-flutter run --dart-define=PREVIEW_IOS=true
-```
+Sprout lives in the app and on your home screen. He cheers up as your day fills
+in, and on a perfect day he puts his sunglasses on.
 
-## Check the project
+<p align="center">
+  <img src="docs/images/android-widget.webp" width="250" alt="A reminder above the Today widget on Android">
+  <img src="docs/images/android-sprout.webp" width="250" alt="The Sprout widget on a perfect day">
+  <img src="docs/images/android-dark.webp" width="250" alt="Hobbyist in dark mode">
+</p>
 
-```sh
-flutter analyze
-flutter test
-```
+## On iPhone
 
-## iOS build on GitHub Actions
+Hobbyist has its own design on each phone: Material 3 Expressive on Android and
+Liquid Glass on iPhone.
 
-The [iOS workflow](.github/workflows/ios.yml) runs on pull requests, pushes
-to `main`, version tags, and manual runs from the Actions tab. It runs analysis
-and tests, then builds an unsigned iOS release on macOS.
+<p align="center">
+  <img src="docs/images/ios-today.webp" width="250" alt="Today's habits on iPhone">
+  <img src="docs/images/ios-widgets.webp" width="250" alt="Hobbyist widgets on the iPhone Home Screen">
+  <img src="docs/images/ios-reminder.webp" width="250" alt="A reminder on iPhone with a Done button">
+</p>
 
-The app is under Artifacts at the bottom of the run's page for seven days, as
-`hobbyist-ios-unsigned`. Installing it on an iPhone or distributing it through
-TestFlight requires Apple signing and provisioning.
+## Install it
 
-## Release a version
+### Android
 
-1. Raise `version` in `pubspec.yaml`, including the number after the `+`.
-2. Build the Android app:
+Needs Android 7 or newer.
 
-   ```sh
-   flutter build apk --release --target-platform android-arm,android-arm64
-   ```
+1. On your phone, open the
+   [latest release](https://github.com/Grenish/hobbyist/releases/latest) and
+   download the file ending in `.apk`.
+2. Open it. Android may ask you to allow installs from your browser first.
+3. To add a widget, open Settings in Hobbyist and tap one under Widgets.
 
-3. Create a release tagged `v` plus the version, and attach the APK as
-   `hobbyist-release-v<version>.apk`. The iOS workflow adds the unsigned
-   `hobbyist-release-v<version>.ipa` a few minutes later.
+If you want reminders exactly on time, allow it when Settings in the app offers
+to. Otherwise Android may show them up to an hour late.
 
-The Android release key is not in this repository. `android/key.properties`
-points to it with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
-Without that file, release builds use the debug key and must not be published.
+### iPhone
+
+Hobbyist is not in the App Store yet. The file ending in `.ipa` on the release
+page is unsigned, so it has to be signed with an Apple account before it
+installs, for example with Xcode or a sideloading tool. It has been tested in the
+iPhone simulator but not on a real iPhone. The app needs iOS 15 and the widgets
+need iOS 17.
+
+## Your data
+
+Everything you write is saved on your phone. There is no account, there are no
+ads and nothing is tracked. The Android app does not even ask for access to the
+internet.
+
+Uninstalling Hobbyist deletes your data, and there is no export yet.
+
+## Help and ideas
+
+Found a bug or have an idea?
+[Open an issue](https://github.com/Grenish/hobbyist/issues).
+
+Want to build it yourself? See the [development notes](docs/DEVELOPMENT.md).

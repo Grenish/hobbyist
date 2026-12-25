@@ -14,10 +14,12 @@ val key = Properties().apply {
 
 android {
     namespace = "com.grenish.hobbyist"
-    compileSdk = flutter.compileSdkVersion
+    // The notification plugin needs 37, which is newer than Flutter's default.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -47,6 +49,13 @@ android {
         }
     }
 
+    // A plugin always brings one x86_64 library. In an APK built for ARM only it
+    // makes an Intel device look there for Flutter too, and crash, where it could
+    // have run the ARM code.
+    if (findProperty("target-platform")?.toString()?.contains("x64") == false) {
+        packaging.jniLibs.excludes += "lib/x86_64/**"
+    }
+
     buildTypes {
         release {
             // Without the release key the build still runs, but only with the
@@ -66,4 +75,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    implementation("androidx.core:core-remoteviews:1.1.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

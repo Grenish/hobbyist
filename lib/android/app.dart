@@ -7,6 +7,7 @@ import 'reviews.dart';
 import 'rules.dart';
 import 'theme.dart';
 import 'today.dart';
+import 'widgets.dart';
 
 class AndroidApp extends StatelessWidget {
   const AndroidApp({super.key});
@@ -36,7 +37,34 @@ class _Home extends StatefulWidget {
 }
 
 class _HomeState extends State<_Home> {
+  late final _opening = StoreScope.read(context).opening;
+
+  @override
+  void initState() {
+    super.initState();
+    _opening.addListener(_open);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _open());
+  }
+
+  /// Goes where a tapped notification or widget points.
+  void _open() {
+    final to = _opening.value;
+    if (to == null || !mounted) return;
+    _opening.value = null;
+    final store = StoreScope.read(context);
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    setState(() => _tab = 0);
+    store.select(store.today);
+    if (to.review != null) push(context, ReviewPage(sunday: to.review!));
+  }
+
   int _tab = 0;
+
+  @override
+  void dispose() {
+    _opening.removeListener(_open);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => PopScope(

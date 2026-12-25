@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same as the app's theme, lib/android/theme.dart. -->
+<resources>
+    <color name="widget_page">#0E141C</color>
+    <color name="widget_row">#1B2029</color>
+    <color name="widget_ink">#DEE2EF</color>
+    <color name="widget_quiet">#C0C6D5</color>
+    <color name="widget_icon">#A7C8FF</color>
+    <color name="widget_check">#30353E</color>
+    <color name="widget_row_done">#15512C</color>
+    <color name="widget_ink_done">#B3F1BF</color>
+    <color name="widget_check_done">#97D5A5</color>
+    <color name="widget_on_check_done">#00391A</color>
+</resources>

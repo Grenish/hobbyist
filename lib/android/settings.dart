@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../shared/habit_icons.dart';
+import 'reminders.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -18,6 +19,10 @@ class SettingsPage extends StatelessWidget {
       children: [
         const SectionTitle('My habits'),
         const HabitList(),
+        const SectionTitle('Reminders'),
+        const ReminderList(),
+        const SectionTitle('Widgets'),
+        const WidgetList(),
         const SectionTitle('Currency'),
         ChoiceRow(
           values: currencies,
@@ -53,7 +58,7 @@ class SettingsPage extends StatelessWidget {
                   context,
                   title: 'Erase everything?',
                   message:
-                      'Every logged day, review and promise will be deleted. '
+                      'Every logged day, review, promise and reminder will be deleted. '
                       'This cannot be undone.',
                   action: 'Erase',
                 );

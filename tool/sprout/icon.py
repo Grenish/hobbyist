@@ -1,9 +1,11 @@
-"""Makes every app icon out of the icon render. Needs Pillow.
+"""Makes every app icon out of the icon render, and the pictures for the
+widgets and notifications. Needs Pillow.
 
     python3 icon.py <icon-000.png>
 
-The one-colour icon for Android's themed icons is drawn by hand, in
-android/app/src/main/res/drawable/ic_launcher_monochrome.xml.
+Android's one-colour icons are drawn by hand, in
+android/app/src/main/res/drawable: ic_launcher_monochrome.xml for themed icons
+and ic_sprout.xml for the status bar.
 """
 
 import json
@@ -63,3 +65,23 @@ for scale, suffix in ((1, ""), (2, "@2x"), (3, "@3x")):
     rounded(96 * scale, 0.225).save(
         xcassets / f"LaunchImage.imageset/LaunchImage{suffix}.png", optimize=True
     )
+
+# The widgets. Sprout reads while nothing is done, waves once something is, and
+# puts the sunglasses on when everything is.
+stills = {
+    "cool": sprout,
+    **{
+        pose: Image.open(root / f"assets/sprout/{pose}-still.webp").convert("RGBA")
+        for pose in ("wave", "read", "peek")
+    },
+}
+for pose, picture in stills.items():
+    picture = picture.crop(picture.getbbox())
+    small = picture.copy()
+    small.thumbnail((420, 420), Image.LANCZOS)
+    small.save(res / f"drawable-nodpi/sprout_{pose}.webp", quality=90, method=6)
+    name = f"Sprout{pose.title()}"
+    folder = root / f"ios/HobbyistWidgets/Assets.xcassets/{name}.imageset"
+    if folder.exists():
+        picture.thumbnail((330, 330), Image.LANCZOS)
+        picture.save(folder / f"{name}@3x.png", optimize=True)

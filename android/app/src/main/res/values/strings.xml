@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today">Today</string>
+    <string name="widget_today_about">Tick off today’s habits</string>
+    <string name="widget_sprout">Sprout</string>
+    <string name="widget_sprout_about">Cheers up as your day fills in</string>
+    <string name="widget_count">%1$d of %2$d done</string>
+    <string name="widget_count_streak">%1$s, %2$d perfect days in a row</string>
+    <string name="widget_perfect">Perfect day</string>
+    <string name="widget_none">Nothing yet</string>
+    <string name="widget_to_go">%1$d to go</string>
+    <string name="widget_streak">%1$d perfect days</string>
+    <string name="widget_hello">Hello</string>
+    <string name="widget_start">Tap to begin</string>
+    <string name="widget_start_more">Set up your habits in Hobbyist.</string>
+    <string name="widget_done">%1$s, done</string>
+    <string name="widget_not_done">%1$s, not done yet</string>
+</resources>
