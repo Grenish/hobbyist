@@ -6,6 +6,7 @@ import 'android/app.dart';
 import 'data/storage.dart';
 import 'data/store.dart';
 import 'ios/app.dart';
+import 'phone.dart';
 import 'shared/visuals.dart';
 
 /// `flutter run --dart-define=PREVIEW_IOS=true` shows the iPhone design on any
@@ -20,7 +21,9 @@ Future<void> main() async {
   if (defaultTargetPlatform == TargetPlatform.iOS) {
     await LiquidGlassWidgets.initialize();
   }
-  runApp(HobbyistApp(store: await Store.open(FileStorage())));
+  final store = await Store.open(FileStorage(), device: await Phone.connect());
+  runApp(HobbyistApp(store: store));
+  await Phone.attach(store);
 }
 
 class HobbyistApp extends StatelessWidget {
@@ -29,7 +32,7 @@ class HobbyistApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StoreLifecycle(
-    onResume: store.refreshToday,
+    onResume: store.sync,
     onLeave: store.flush,
     child: StoreScope(
       store: store,

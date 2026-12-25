@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hobby/data/day.dart';
 import 'package:hobby/data/models.dart';
+import 'package:hobby/data/reminders.dart';
 import 'package:hobby/data/stats.dart';
 import 'package:hobby/data/store.dart';
 import 'package:hobby/main.dart';
@@ -61,7 +62,8 @@ Future<void> tap(WidgetTester tester, Finder f) async {
     );
     await settle(tester);
   }
-  await tester.ensureVisible(f.first);
+  // To the middle: the bars cover the edges.
+  await Scrollable.ensureVisible(tester.element(f.first), alignment: 0.5);
   await settle(tester);
   await tester.tap(f.first);
   await settle(tester);
@@ -140,6 +142,59 @@ void main() {
     await close(t, store);
   });
 
+  testWidgets('a reminder is added, changed and removed', variant: both, (
+    t,
+  ) async {
+    final semantics = t.ensureSemantics();
+    final store = await launch(t);
+    await tap(t, iconButton('Settings'));
+    await tap(t, find.text('Add a reminder'));
+    expect(find.text('New reminder'), findsOneWidget);
+    await tap(t, find.text('Exercise'));
+    await tap(t, find.bySemanticsLabel('Sunday'));
+    await tap(t, find.text('Message'));
+    await t.enterText(find.byType(EditableText), 'Move!');
+    await settle(t);
+    await tap(t, find.text('Add reminder'));
+
+    final r = store.data.reminders.single;
+    expect(r.kind, ReminderKind.habit);
+    expect(r.habitId, 'exercise');
+    expect(r.days, {1, 2, 3, 4, 5, 6});
+    expect(r.message, 'Move!');
+    // The test phone never allows notifications.
+    expect(find.text('Notifications are off'), findsOneWidget);
+
+    await tap(t, find.textContaining('8:00 PM'));
+    expect(find.text('Edit reminder'), findsOneWidget);
+    await tap(t, find.text('Weekly review'));
+    expect(find.bySemanticsLabel('Sunday'), findsNothing);
+    await tap(t, find.text('Save reminder'));
+    expect(store.data.reminders.single.kind, ReminderKind.review);
+    await tap(t, find.textContaining('8:00 PM'));
+    await tap(t, find.text('Remove reminder'));
+    expect(store.data.reminders, isEmpty);
+    semantics.dispose();
+    await close(t, store);
+  });
+
+  testWidgets('a tapped notification opens the right page', variant: both, (
+    t,
+  ) async {
+    final store = await launch(t);
+    await tap(t, find.text('Rules'));
+    await tap(t, find.text(rules.first.title));
+    store.opening.value = Opening(review: store.today);
+    await settle(t);
+    expect(find.text('Biggest win'), findsOneWidget);
+    store.opening.value = const Opening();
+    await settle(t);
+    expect(find.text('Biggest win'), findsNothing);
+    expect(find.text('Nothing logged yet'), findsOneWidget);
+    expect(store.opening.value, isNull);
+    await close(t, store);
+  });
+
   // An overflow or a layout exception anywhere fails these.
   for (final (name, size, scale, brightness) in [
     ('regular', const Size(390, 844), 1.0, Brightness.light),
@@ -175,9 +230,26 @@ void main() {
       await settle(t);
       expect(find.text('February 2027'), findsOneWidget);
       await back();
+      store.putReminder(
+        const Reminder(
+          id: 0,
+          kind: ReminderKind.habit,
+          habitId: 'reading',
+          hour: 21,
+          minute: 30,
+          days: {1, 3, 5, 6},
+        ),
+      );
       await t.tap(iconButton('Settings').first);
       await settle(t);
       await scrollThrough();
+      await back();
+      await t.tap(iconButton('Settings').first);
+      await settle(t);
+      await tap(t, find.textContaining('9:30 PM'));
+      expect(find.text('Edit reminder'), findsOneWidget);
+      await scrollThrough();
+      await back();
       await back();
       await scrollThrough();
       for (final tab in ['Progress', 'Reviews', 'Rules']) {

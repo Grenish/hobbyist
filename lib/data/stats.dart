@@ -64,6 +64,21 @@ extension Stats on AppData {
 
   DayLog logOn(DateTime day) => logs[day.key] ?? const DayLog();
 
+  /// Marked either way, done or missed.
+  bool markedOn(Habit habit, DateTime day) =>
+      logOn(day).marks.containsKey(habit.id);
+
+  /// Sets a habit to done, missed, or back to blank with null.
+  void setMark(DateTime day, String habitId, bool? value) {
+    final log = logOn(day);
+    final marks = {...log.marks};
+    value == null ? marks.remove(habitId) : marks[habitId] = value;
+    putLog(day, DayLog(marks: marks, note: log.note));
+  }
+
+  void putLog(DateTime day, DayLog log) =>
+      log.isEmpty ? logs.remove(day.key) : logs[day.key] = log;
+
   DayScore scoreOn(DateTime day) {
     final active = habitsOn(day);
     final marks = logOn(day).marks;

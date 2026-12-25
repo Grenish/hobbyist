@@ -200,22 +200,49 @@ def laugh():
     ball((0, -0.972, 2.215), (0.115, 0.03, 0.055), CHEEK)
 
 
+def line(points, thick=0.028):
+    """A round-ended line in the colour of the eyes."""
+    c = bpy.data.curves.new("line", "CURVE")
+    c.dimensions, c.bevel_depth, c.bevel_resolution = "3D", thick, 8
+    spline = c.splines.new("POLY")
+    spline.points.add(len(points) - 1)
+    for p, at in zip(spline.points, points):
+        p.co = (*at, 1)
+    c.materials.append(EYE)
+    scene.collection.objects.link(bpy.data.objects.new("line", c))
+    for at in (points[0], points[-1]):
+        ball(at, (thick,) * 3, EYE)
+
+
 def smile(z=2.27):
-    c = bpy.data.curves.new("smile", "CURVE")
-    c.dimensions, c.bevel_depth, c.bevel_resolution = "3D", 0.028, 8
-    line = c.splines.new("POLY")
-    line.points.add(32)
-    ends = []
-    for i, p in enumerate(line.points):
+    points = []
+    for i in range(33):
         a = math.pi * (1.18 + 0.64 * i / 32)
         x, dz = 0.17 * math.cos(a), 0.13 * math.sin(a)
-        at = (x, -0.955 + 0.25 * x * x, z + 0.1 + dz)
-        p.co = (*at, 1)
-        ends.append(at)
-    c.materials.append(EYE)
-    scene.collection.objects.link(bpy.data.objects.new("smile", c))
-    for at in (ends[0], ends[-1]):
-        ball(at, (0.028,) * 3, EYE)
+        points.append((x, -0.955 + 0.25 * x * x, z + 0.1 + dz))
+    line(points)
+
+
+def smirk(z=2.06):
+    """Flat on one side, up on the other."""
+    points = []
+    for i in range(33):
+        t = i / 32
+        x = -0.17 + 0.42 * t
+        points.append((x, -0.965 + 0.3 * x * x, z + 0.17 * t**2.4 - 0.02 * math.sin(math.pi * t)))
+    line(points, 0.032)
+
+
+def shades(z, y, tilt):
+    """Sunglasses, with [tilt] leaning them back."""
+    with Group((0, y, z), (tilt, 0, 0)):
+        for s in (-1, 1):
+            with Group((s * 0.35, 0, 0), (0, -s * 0.05, s * 0.2)):
+                box((0, 0, 0), (0.62, 0.13, 0.43), (0, 0, 0), EYE, 0.063)
+                box((-0.10, -0.063, 0.01), (0.08, 0.012, 0.26), (0, 0.5, 0), WHITE, 0.004)
+                box((0.02, -0.063, 0.01), (0.035, 0.012, 0.26), (0, 0.5, 0), WHITE, 0.004)
+            limb((s * 0.62, 0.04, 0.10), (s * 0.98, 0.72, 0.02), 0.042, EYE)
+        limb((-0.08, -0.02, 0.09), (0.08, -0.02, 0.09), 0.045, EYE)
 
 
 def leaves(t, stem=0.55):
@@ -346,15 +373,15 @@ def read(t):
 
 
 def icon(t):
-    """Face on, close up. The middle two thirds is what an icon shows."""
-    parts = torso()
-    for s in (-1, 1):
-        parts += limb((s * 0.95, -0.15, 1.62), (s * 1.40, -0.40, 2.36), 0.26)
+    """Looking cool. The middle two thirds is what an icon shows."""
+    parts = torso() + limb((-0.98, -0.15, 1.70), (-1.47, -0.45, 2.40), 0.26)
+    parts += limb((1.02, -0.15, 1.72), (1.50, -0.35, 1.22), 0.23)
+    parts += limb((1.50, -0.35, 1.22), (1.10, -0.72, 0.92), 0.22)
     fuse(parts, SKIN)
-    ball((0, -0.60, 1.10), (0.86, 0.62, 0.80), BELLY)
-    eyes(t)
-    cheeks()
-    laugh()
+    ball((0, -0.60, 1.28), (0.86, 0.62, 0.80), BELLY)
+    shades(2.60, -1.02, 0.02)
+    cheeks(2.24)
+    smirk(2.05)
     leaves(t, 0.34)
 
 
@@ -387,7 +414,7 @@ def stage():
         "wave": (2.7, 72, 2.02),
         "peek": (2.75, 86, 2.72),
         "read": (2.7, 78, 2.0),
-        "icon": (2.7, 69, 2.60),
+        "icon": (2.7, 67, 2.52),
     }[pose]
     cam.location, cam.data.lens = (0, -11, z), lens
     cam.rotation_euler = (

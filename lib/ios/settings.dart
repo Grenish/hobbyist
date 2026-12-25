@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../shared/habit_icons.dart';
+import 'reminders.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -17,6 +18,19 @@ class SettingsPage extends StatelessWidget {
       children: [
         const SectionTitle('My habits'),
         const HabitList(),
+        const SectionTitle('Reminders'),
+        const ReminderList(),
+        const SectionTitle('Widgets'),
+        const Rows(
+          children: [
+            RowItem(
+              title: 'Add one to your Home Screen',
+              subtitle:
+                  'Touch and hold an empty spot, tap Edit, then Add Widget, '
+                  'and look for Hobbyist. The Lock Screen has them too.',
+            ),
+          ],
+        ),
         const SectionTitle('Currency'),
         ChoiceRow(
           values: currencies,

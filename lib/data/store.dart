@@ -3,17 +3,21 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import 'day.dart';
+import 'device.dart';
 import 'models.dart';
+import 'reminders.dart';
 import 'stats.dart';
 import 'storage.dart';
 
 /// App state. Every change notifies the UI and is written to the phone.
 class Store extends ChangeNotifier {
-  Store._(this._storage, this._now, this.data) : today = dayOf(_now()) {
+  Store._(this._storage, this.device, this._now, this.data)
+    : today = dayOf(_now()) {
     selected = today;
   }
 
   final Storage _storage;
+  final Device device;
   final DateTime Function() _now;
   AppData data;
 
@@ -25,11 +29,17 @@ class Store extends ChangeNotifier {
   /// The last write failed, for example because the phone is full.
   bool saveFailed = false;
 
+  /// The page a tapped notification or widget asks for. The home screen goes
+  /// there and sets it back to null.
+  final opening = ValueNotifier<Opening?>(null);
+
   Timer? _timer;
   Future<void> _writing = Future.value();
+  Future<void> _publishing = Future.value();
 
   static Future<Store> open(
     Storage storage, {
+    Device device = const Device(),
     DateTime Function() now = DateTime.now,
   }) async {
     AppData? data;
@@ -38,7 +48,7 @@ class Store extends ChangeNotifier {
     } on Object catch (e) {
       debugPrint('Hobbyist: could not load saved data: $e');
     }
-    return Store._(storage, now, data ?? AppData.fresh(dayOf(now())));
+    return Store._(storage, device, now, data ?? AppData.fresh(dayOf(now())));
   }
 
   void _changed() {
@@ -66,7 +76,35 @@ class Store extends ChangeNotifier {
         saveFailed = failed;
         notifyListeners();
       }
+      await _publish();
     });
+  }
+
+  /// One at a time, so an older state never lands on top of a newer one.
+  Future<void> _publish() => _publishing = _publishing.then((_) async {
+    try {
+      await device.publish(data, today);
+    } on Object catch (e) {
+      debugPrint('Hobbyist: could not update widgets and reminders: $e');
+    }
+  });
+
+  /// Takes in what was ticked on a widget or a notification, then brings both
+  /// up to date. Called when the app starts or comes back.
+  Future<void> sync() async {
+    refreshToday();
+    try {
+      final ticks = await device.readTicks();
+      if (ticks != null) {
+        if (data.applyTicks(decodeTicks(ticks), today)) _changed();
+        await flush();
+        // Until they are saved here, they have to stay there.
+        if (!saveFailed) await device.clearTicks(ticks);
+      }
+    } on Object catch (e) {
+      debugPrint('Hobbyist: could not read ticks: $e');
+    }
+    await _publish();
   }
 
   /// Moves on to the new day if the app was left open overnight.
@@ -86,20 +124,14 @@ class Store extends ChangeNotifier {
 
   /// Sets a habit to done, missed, or back to blank with null.
   void mark(DateTime day, String habitId, bool? value) {
-    final log = data.logOn(day);
-    final marks = {...log.marks};
-    value == null ? marks.remove(habitId) : marks[habitId] = value;
-    _putLog(day, DayLog(marks: marks, note: log.note));
+    data.setMark(day, habitId, value);
+    _changed();
   }
 
   void setNote(DateTime day, String note) {
     final log = data.logOn(day);
     if (log.note == note.trim()) return;
-    _putLog(day, DayLog(marks: log.marks, note: note.trim()));
-  }
-
-  void _putLog(DateTime day, DayLog log) {
-    log.isEmpty ? data.logs.remove(day.key) : data.logs[day.key] = log;
+    data.putLog(day, DayLog(marks: log.marks, note: note.trim()));
     _changed();
   }
 
@@ -161,6 +193,34 @@ class Store extends ChangeNotifier {
       for (final h in data.habits)
         if (h.id != id) h else if (marked) h.copyWith(until: today),
     ];
+    data.reminders = [
+      for (final r in data.reminders)
+        if (r.habitId != id) r,
+    ];
+    _changed();
+  }
+
+  /// The first number no reminder uses.
+  int get freeReminderId {
+    final used = {for (final r in data.reminders) r.id};
+    return Iterable<int>.generate(16).firstWhere((n) => !used.contains(n));
+  }
+
+  /// Adds [reminder], or replaces the one with its id.
+  void putReminder(Reminder reminder) {
+    final known = data.reminders.any((r) => r.id == reminder.id);
+    data.reminders = [
+      for (final r in data.reminders) r.id == reminder.id ? reminder : r,
+      if (!known) reminder,
+    ];
+    _changed();
+  }
+
+  void removeReminder(int id) {
+    data.reminders = [
+      for (final r in data.reminders)
+        if (r.id != id) r,
+    ];
     _changed();
   }
 
@@ -186,14 +246,26 @@ class Store extends ChangeNotifier {
     data = AppData.fresh(today);
     selected = today;
     notifyListeners();
-    return _writing = _writing.then((_) => _storage.clear());
+    return _writing = _writing.then((_) async {
+      await _storage.clear();
+      final ticks = await device.readTicks();
+      if (ticks != null) await device.clearTicks(ticks);
+      await _publish();
+    });
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    opening.dispose();
     super.dispose();
   }
+}
+
+/// Today, or the review of the week that ends on [review].
+class Opening {
+  const Opening({this.review});
+  final DateTime? review;
 }
 
 /// Makes the [Store] available to a subtree and rebuilds it on changes.

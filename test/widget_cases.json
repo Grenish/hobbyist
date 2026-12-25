@@ -1,0 +1,849 @@
+[
+  {
+    "name": "before setup",
+    "state": {
+      "today": "2026-12-25",
+      "onboarded": false,
+      "habits": [
+        {
+          "id": "exercise",
+          "name": "Exercise",
+          "icon": "exercise"
+        },
+        {
+          "id": "skill",
+          "name": "Skill (1 hr)",
+          "icon": "skill"
+        },
+        {
+          "id": "reading",
+          "name": "Reading (30 min)",
+          "icon": "book"
+        },
+        {
+          "id": "money",
+          "name": "Money tracked",
+          "icon": "money"
+        },
+        {
+          "id": "business",
+          "name": "Business (30 min)",
+          "icon": "business"
+        }
+      ],
+      "marks": {},
+      "streak": 0
+    },
+    "ticks": {},
+    "day": "2026-12-25",
+    "expect": {
+      "onboarded": false,
+      "streak": 0,
+      "habits": [
+        {
+          "id": "exercise",
+          "done": false
+        },
+        {
+          "id": "skill",
+          "done": false
+        },
+        {
+          "id": "reading",
+          "done": false
+        },
+        {
+          "id": "money",
+          "done": false
+        },
+        {
+          "id": "business",
+          "done": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "nothing yet",
+    "state": {
+      "today": "2026-12-25",
+      "onboarded": true,
+      "habits": [
+        {
+          "id": "exercise",
+          "name": "Exercise",
+          "icon": "exercise"
+        },
+        {
+          "id": "skill",
+          "name": "Skill (1 hr)",
+          "icon": "skill"
+        },
+        {
+          "id": "reading",
+          "name": "Reading (30 min)",
+          "icon": "book"
+        },
+        {
+          "id": "money",
+          "name": "Money tracked",
+          "icon": "money"
+        },
+        {
+          "id": "business",
+          "name": "Business (30 min)",
+          "icon": "business"
+        }
+      ],
+      "marks": {},
+      "streak": 3
+    },
+    "ticks": {},
+    "day": "2026-12-25",
+    "expect": {
+      "onboarded": true,
+      "streak": 3,
+      "habits": [
+        {
+          "id": "exercise",
+          "done": false
+        },
+        {
+          "id": "skill",
+          "done": false
+        },
+        {
+          "id": "reading",
+          "done": false
+        },
+        {
+          "id": "money",
+          "done": false
+        },
+        {
+          "id": "business",
+          "done": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "some done, one missed",
+    "state": {
+      "today": "2026-12-25",
+      "onboarded": true,
+      "habits": [
+        {
+          "id": "exercise",
+          "name": "Exercise",
+          "icon": "exercise"
+        },
+        {
+          "id": "skill",
+          "name": "Skill (1 hr)",
+          "icon": "skill"
+        },
+        {
+          "id": "reading",
+          "name": "Reading (30 min)",
+          "icon": "book"
+        },
+        {
+          "id": "money",
+          "name": "Money tracked",
+          "icon": "money"
+        },
+        {
+          "id": "business",
+          "name": "Business (30 min)",
+          "icon": "business"
+        }
+      ],
+      "marks": {
+        "exercise": true,
+        "money": false
+      },
+      "streak": 0
+    },
+    "ticks": {},
+    "day": "2026-12-25",
+    "expect": {
+      "onboarded": true,
+      "streak": 0,
+      "habits": [
+        {
+          "id": "exercise",
+          "done": true
+        },
+        {
+          "id": "skill",
+          "done": false
+        },
+        {
+          "id": "reading",
+          "done": false
+        },
+        {
+          "id": "money",
+          "done": false
+        },
+        {
+          "id": "business",
+          "done": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "perfect",
+    "state": {
+      "today": "2026-12-25",
+      "onboarded": true,
+      "habits": [
+        {
+          "id": "exercise",
+          "name": "Exercise",
+          "icon": "exercise"
+        },
+        {
+          "id": "skill",
+          "name": "Skill (1 hr)",
+          "icon": "skill"
+        },
+        {
+          "id": "reading",
+          "name": "Reading (30 min)",
+          "icon": "book"
+        },
+        {
+          "id": "money",
+          "name": "Money tracked",
+          "icon": "money"
+        },
+        {
+          "id": "business",
+          "name": "Business (30 min)",
+          "icon": "business"
+        }
+      ],
+      "marks": {
+        "exercise": true,
+        "skill": true,
+        "reading": true,
+        "money": true,
+        "business": true
+      },
+      "streak": 3
+    },
+    "ticks": {},
+    "day": "2026-12-25",
+    "expect": {
+      "onboarded": true,
+      "streak": 4,
+      "habits": [
+        {
+          "id": "exercise",
+          "done": true
+        },
+        {
+          "id": "skill",
+          "done": true
+        },
+        {
+          "id": "reading",
+          "done": true
+        },
+        {
+          "id": "money",
+          "done": true
+        },
+        {
+          "id": "business",
+          "done": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "finished on the widget",
+    "state": {
+      "today": "2026-12-25",
+      "onboarded": true,
+      "habits": [
+        {
+          "id": "exercise",
+          "name": "Exercise",
+          "icon": "exercise"
+        },
+        {
+          "id": "skill",
+          "name": "Skill (1 hr)",
+          "icon": "skill"
+        },
+        {
+          "id": "reading",
+          "name": "Reading (30 min)",
+          "icon": "book"
+        },
+        {
+          "id": "money",
+          "name": "Money tracked",
+          "icon": "money"
+        },
+        {
+          "id": "business",
+          "name": "Business (30 min)",
+          "icon": "business"
+        }
+      ],
+      "marks": {},
+      "streak": 3
+    },
+    "ticks": {
+      "2026-12-25": {
+        "exercise": true,
+        "skill": true,
+        "reading": true,
+        "money": true,
+        "business": true
+      }
+    },
+    "day": "2026-12-25",
+    "expect": {
+      "onboarded": true,
+      "streak": 4,
+      "habits": [
+        {
+          "id": "exercise",
+          "done": true
+        },
+        {
+          "id": "skill",
+          "done": true
+        },
+        {
+          "id": "reading",
+          "done": true
+        },
+        {
+          "id": "money",
+          "done": true
+        },
+        {
+          "id": "business",
+          "done": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "one undone on the widget",
+    "state": {
+      "today": "2026-12-25",
+      "onboarded": true,
+      "habits": [
+        {
+          "id": "exercise",
+          "name": "Exercise",
+          "icon": "exercise"
+        },
+        {
+          "id": "skill",
+          "name": "Skill (1 hr)",
+          "icon": "skill"
+        },
+        {
+          "id": "reading",
+          "name": "Reading (30 min)",
+          "icon": "book"
+        },
+        {
+          "id": "money",
+          "name": "Money tracked",
+          "icon": "money"
+        },
+        {
+          "id": "business",
+          "name": "Business (30 min)",
+          "icon": "business"
+        }
+      ],
+      "marks": {
+        "exercise": true,
+        "skill": true,
+        "reading": true,
+        "money": true,
+        "business": true
+      },
+      "streak": 3
+    },
+    "ticks": {
+      "2026-12-25": {
+        "reading": null
+      }
+    },
+    "day": "2026-12-25",
+    "expect": {
+      "onboarded": true,
+      "streak": 3,
+      "habits": [
+        {
+          "id": "exercise",
+          "done": true
+        },
+        {
+          "id": "skill",
+          "done": true
+        },
+        {
+          "id": "reading",
+          "done": false
+        },
+        {
+          "id": "money",
+          "done": true
+        },
+        {
+          "id": "business",
+          "done": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "the morning after a perfect day",
+    "state": {
+      "today": "2026-12-25",
+      "onboarded": true,
+      "habits": [
+        {
+          "id": "exercise",
+          "name": "Exercise",
+          "icon": "exercise"
+        },
+        {
+          "id": "skill",
+          "name": "Skill (1 hr)",
+          "icon": "skill"
+        },
+        {
+          "id": "reading",
+          "name": "Reading (30 min)",
+          "icon": "book"
+        },
+        {
+          "id": "money",
+          "name": "Money tracked",
+          "icon": "money"
+        },
+        {
+          "id": "business",
+          "name": "Business (30 min)",
+          "icon": "business"
+        }
+      ],
+      "marks": {
+        "exercise": true,
+        "skill": true,
+        "reading": true,
+        "money": true,
+        "business": true
+      },
+      "streak": 3
+    },
+    "ticks": {},
+    "day": "2026-12-26",
+    "expect": {
+      "onboarded": true,
+      "streak": 4,
+      "habits": [
+        {
+          "id": "exercise",
+          "done": false
+        },
+        {
+          "id": "skill",
+          "done": false
+        },
+        {
+          "id": "reading",
+          "done": false
+        },
+        {
+          "id": "money",
+          "done": false
+        },
+        {
+          "id": "business",
+          "done": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "the morning after an open day",
+    "state": {
+      "today": "2026-12-25",
+      "onboarded": true,
+      "habits": [
+        {
+          "id": "exercise",
+          "name": "Exercise",
+          "icon": "exercise"
+        },
+        {
+          "id": "skill",
+          "name": "Skill (1 hr)",
+          "icon": "skill"
+        },
+        {
+          "id": "reading",
+          "name": "Reading (30 min)",
+          "icon": "book"
+        },
+        {
+          "id": "money",
+          "name": "Money tracked",
+          "icon": "money"
+        },
+        {
+          "id": "business",
+          "name": "Business (30 min)",
+          "icon": "business"
+        }
+      ],
+      "marks": {},
+      "streak": 3
+    },
+    "ticks": {},
+    "day": "2026-12-26",
+    "expect": {
+      "onboarded": true,
+      "streak": 0,
+      "habits": [
+        {
+          "id": "exercise",
+          "done": false
+        },
+        {
+          "id": "skill",
+          "done": false
+        },
+        {
+          "id": "reading",
+          "done": false
+        },
+        {
+          "id": "money",
+          "done": false
+        },
+        {
+          "id": "business",
+          "done": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "two days on without a tick",
+    "state": {
+      "today": "2026-12-25",
+      "onboarded": true,
+      "habits": [
+        {
+          "id": "exercise",
+          "name": "Exercise",
+          "icon": "exercise"
+        },
+        {
+          "id": "skill",
+          "name": "Skill (1 hr)",
+          "icon": "skill"
+        },
+        {
+          "id": "reading",
+          "name": "Reading (30 min)",
+          "icon": "book"
+        },
+        {
+          "id": "money",
+          "name": "Money tracked",
+          "icon": "money"
+        },
+        {
+          "id": "business",
+          "name": "Business (30 min)",
+          "icon": "business"
+        }
+      ],
+      "marks": {
+        "exercise": true,
+        "skill": true,
+        "reading": true,
+        "money": true,
+        "business": true
+      },
+      "streak": 3
+    },
+    "ticks": {},
+    "day": "2026-12-27",
+    "expect": {
+      "onboarded": true,
+      "streak": 0,
+      "habits": [
+        {
+          "id": "exercise",
+          "done": false
+        },
+        {
+          "id": "skill",
+          "done": false
+        },
+        {
+          "id": "reading",
+          "done": false
+        },
+        {
+          "id": "money",
+          "done": false
+        },
+        {
+          "id": "business",
+          "done": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "three days on the widget only",
+    "state": {
+      "today": "2026-12-25",
+      "onboarded": true,
+      "habits": [
+        {
+          "id": "exercise",
+          "name": "Exercise",
+          "icon": "exercise"
+        },
+        {
+          "id": "skill",
+          "name": "Skill (1 hr)",
+          "icon": "skill"
+        },
+        {
+          "id": "reading",
+          "name": "Reading (30 min)",
+          "icon": "book"
+        },
+        {
+          "id": "money",
+          "name": "Money tracked",
+          "icon": "money"
+        },
+        {
+          "id": "business",
+          "name": "Business (30 min)",
+          "icon": "business"
+        }
+      ],
+      "marks": {},
+      "streak": 2
+    },
+    "ticks": {
+      "2026-12-25": {
+        "exercise": true,
+        "skill": true,
+        "reading": true,
+        "money": true,
+        "business": true
+      },
+      "2026-12-26": {
+        "exercise": true,
+        "skill": true,
+        "reading": true,
+        "money": true,
+        "business": true
+      },
+      "2026-12-27": {
+        "exercise": true
+      }
+    },
+    "day": "2026-12-27",
+    "expect": {
+      "onboarded": true,
+      "streak": 4,
+      "habits": [
+        {
+          "id": "exercise",
+          "done": true
+        },
+        {
+          "id": "skill",
+          "done": false
+        },
+        {
+          "id": "reading",
+          "done": false
+        },
+        {
+          "id": "money",
+          "done": false
+        },
+        {
+          "id": "business",
+          "done": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "a habit that starts today",
+    "state": {
+      "today": "2026-12-25",
+      "onboarded": true,
+      "habits": [
+        {
+          "id": "exercise",
+          "name": "Exercise",
+          "icon": "exercise"
+        },
+        {
+          "id": "skill",
+          "name": "Skill (1 hr)",
+          "icon": "skill"
+        },
+        {
+          "id": "reading",
+          "name": "Reading (30 min)",
+          "icon": "book"
+        },
+        {
+          "id": "money",
+          "name": "Money tracked",
+          "icon": "money"
+        },
+        {
+          "id": "business",
+          "name": "Business (30 min)",
+          "icon": "business"
+        },
+        {
+          "id": "h1",
+          "name": "Walk \"the\" dog",
+          "icon": "walk",
+          "from": "2026-12-25"
+        }
+      ],
+      "marks": {},
+      "streak": 2
+    },
+    "ticks": {},
+    "day": "2026-12-25",
+    "expect": {
+      "onboarded": true,
+      "streak": 2,
+      "habits": [
+        {
+          "id": "exercise",
+          "done": false
+        },
+        {
+          "id": "skill",
+          "done": false
+        },
+        {
+          "id": "reading",
+          "done": false
+        },
+        {
+          "id": "money",
+          "done": false
+        },
+        {
+          "id": "business",
+          "done": false
+        },
+        {
+          "id": "h1",
+          "done": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "a habit that ends tomorrow",
+    "state": {
+      "today": "2026-12-25",
+      "onboarded": true,
+      "habits": [
+        {
+          "id": "exercise",
+          "name": "Exercise",
+          "icon": "exercise",
+          "until": "2026-12-26"
+        },
+        {
+          "id": "skill",
+          "name": "Skill (1 hr)",
+          "icon": "skill"
+        },
+        {
+          "id": "reading",
+          "name": "Reading (30 min)",
+          "icon": "book"
+        },
+        {
+          "id": "money",
+          "name": "Money tracked",
+          "icon": "money"
+        },
+        {
+          "id": "business",
+          "name": "Business (30 min)",
+          "icon": "business"
+        }
+      ],
+      "marks": {},
+      "streak": 2
+    },
+    "ticks": {
+      "2026-12-25": {
+        "exercise": true,
+        "skill": true,
+        "reading": true,
+        "money": true,
+        "business": true
+      },
+      "2026-12-26": {
+        "exercise": true,
+        "skill": true,
+        "reading": true,
+        "money": true,
+        "business": true
+      }
+    },
+    "day": "2026-12-26",
+    "expect": {
+      "onboarded": true,
+      "streak": 4,
+      "habits": [
+        {
+          "id": "skill",
+          "done": true
+        },
+        {
+          "id": "reading",
+          "done": true
+        },
+        {
+          "id": "money",
+          "done": true
+        },
+        {
+          "id": "business",
+          "done": true
+        }
+      ]
+    }
+  }
+]
