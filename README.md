@@ -7,10 +7,27 @@ reviews and ten rules. Everything is saved in one file on the device.
 - `lib/data`: habits, scores, streaks and storage, shared by both platforms
 - `lib/android`: the Material 3 Expressive design
 - `lib/ios`: the Liquid Glass design, drawn with `liquid_glass_widgets`
+- `lib/phone.dart`: notifications, and what the home screen widgets are told
 - `lib/shared`: rings, calendar, charts and Sprout, the onboarding character
 - `tool/sprout`: the Blender script Sprout is rendered with. Run
   `tool/sprout/build.sh` after changing it to renew `assets/sprout`
   and the app icons
+
+## Widgets and reminders
+
+There are two widgets: Today, a list to tick habits off on, and Sprout, who
+cheers up as the day fills in and also fits the iPhone's Lock Screen. They are
+native: `Widgets.kt` on Android and `ios/HobbyistWidgets` on iOS (17 or newer).
+
+The app hands them its state as JSON (`widgetState` in `lib/data/device.dart`).
+They work out today from that on their own, so a new day starts without the app.
+Ticks made outside the app wait in a second value until the app saves them; only
+the app writes the save file. `test/widget_cases.json` holds cases that the Dart,
+Kotlin and Swift sides must all agree on.
+
+Reminders are ordinary local notifications, set for the coming days each time
+something changes. One that is already done is taken back. Android holds them back
+by up to an hour unless the user allows exact alarms; Settings offers that.
 
 ## Run on a phone or emulator
 
@@ -36,17 +53,21 @@ flutter run --dart-define=PREVIEW_IOS=true
 ```sh
 flutter analyze
 flutter test
+(cd android && ./gradlew :app:testDebugUnitTest)
 ```
 
 ## iOS build on GitHub Actions
 
 The [iOS workflow](.github/workflows/ios.yml) runs on pull requests, pushes
 to `main`, version tags, and manual runs from the Actions tab. It runs analysis
-and tests, then builds an unsigned iOS release on macOS.
+and tests, then builds an unsigned iOS release on macOS. A second job puts the
+widgets on a simulator's Home Screen, ticks a habit, answers a reminder, and
+keeps pictures of it all as `simulator-pictures`.
 
 The app is under Artifacts at the bottom of the run's page for seven days, as
 `hobbyist-ios-unsigned`. Installing it on an iPhone or distributing it through
-TestFlight requires Apple signing and provisioning.
+TestFlight requires Apple signing and provisioning. The widgets only see the
+app's data if both are signed with the `group.com.grenish.hobbyist` app group.
 
 ## Release a version
 

@@ -25,6 +25,11 @@ class Device {
   Future<bool> askToNotify() async => false;
   Future<void> openNotificationSettings() async {}
 
+  /// Whether reminders come on the minute. Android holds them back by up to an
+  /// hour unless the user allows the app exact alarms.
+  Future<bool> isPunctual() async => true;
+  Future<void> askToBePunctual() async {}
+
   /// Whether the launcher can add a widget for the user.
   Future<bool> canPinWidgets() async => false;
   Future<void> pinWidget(PhoneWidget widget) async {}

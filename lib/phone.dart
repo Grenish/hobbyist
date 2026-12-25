@@ -132,10 +132,6 @@ class Phone extends Device {
     }
   }
 
-  AndroidFlutterLocalNotificationsPlugin? get _onAndroid => _notifications
-      .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin
-      >();
   IOSFlutterLocalNotificationsPlugin? get _onIos => _notifications
       .resolvePlatformSpecificImplementation<
         IOSFlutterLocalNotificationsPlugin
@@ -156,6 +152,13 @@ class Phone extends Device {
       _notifications.openAppNotificationSettings();
 
   @override
+  Future<bool> isPunctual() => _exact();
+
+  @override
+  Future<void> askToBePunctual() async =>
+      _onAndroid?.requestExactAlarmsPermission();
+
+  @override
   Future<bool> canPinWidgets() async =>
       _android && (await HomeWidget.isRequestPinWidgetSupported() ?? false);
 
@@ -163,6 +166,14 @@ class Phone extends Device {
   Future<void> pinWidget(PhoneWidget widget) =>
       HomeWidget.requestPinWidget(qualifiedAndroidName: _androidName(widget));
 }
+
+AndroidFlutterLocalNotificationsPlugin? get _onAndroid => _notifications
+    .resolvePlatformSpecificImplementation<
+      AndroidFlutterLocalNotificationsPlugin
+    >();
+
+Future<bool> _exact() async =>
+    !_android || (await _onAndroid?.canScheduleExactNotifications() ?? false);
 
 String _androidName(PhoneWidget w) => 'com.grenish.hobbyist.${_widgetNames[w]}';
 
@@ -182,12 +193,13 @@ class _Payload {
   final String day;
   final String? habit;
 
-  static String write(Nudge n) => jsonEncode({
+  static String write(Nudge n, {required bool exact}) => jsonEncode({
     'kind': n.reminder.kind.name,
     'day': n.day.key,
     'habit': ?n.reminder.habitId,
     // Differs when the time of day or the phone's time zone does.
     'at': n.at.millisecondsSinceEpoch,
+    if (exact) 'exact': true,
   });
 
   static _Payload? read(String? json) {
@@ -206,13 +218,14 @@ class _Payload {
 
 /// Changes only what differs from what is already scheduled.
 Future<void> _schedule(AppData data) async {
+  final exact = await _exact();
   final wanted = {for (final n in nudges(data, DateTime.now())) n.id: n};
   for (final p in await _notifications.pendingNotificationRequests()) {
     final n = wanted[p.id];
     if (n != null &&
         n.title == p.title &&
         (n.body ?? '') == (p.body ?? '') &&
-        _Payload.write(n) == p.payload) {
+        _Payload.write(n, exact: exact) == p.payload) {
       wanted.remove(p.id);
     } else {
       await _notifications.cancel(id: p.id);
@@ -224,10 +237,12 @@ Future<void> _schedule(AppData data) async {
       id: n.id,
       title: n.title,
       body: n.body,
-      payload: _Payload.write(n),
+      payload: _Payload.write(n, exact: exact),
       // An instant is all the phone needs; Dart has worked out the time zone.
       scheduledDate: tz.TZDateTime.from(n.at, tz.UTC),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: exact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'reminders',

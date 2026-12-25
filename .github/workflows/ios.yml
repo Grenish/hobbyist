@@ -77,7 +77,8 @@ jobs:
           id=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           found = [d for r, ds in json.load(sys.stdin)["devices"].items() if "iOS" in r for d in ds if d["name"].startswith("iPhone")]
-          print(found[-1]["udid"]); print(found[-1]["name"], file=sys.stderr)')
+          best = [d for d in found if d["name"].endswith("Pro")] or found
+          print(best[-1]["udid"]); print(best[-1]["name"], file=sys.stderr)')
           echo "SIMULATOR=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"
 

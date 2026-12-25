@@ -24,11 +24,11 @@ class ReminderList extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final reminders = store.data.reminders;
-    return NotifyCheck(
-      builder: (context, blocked) => Rows(
+    return ReminderCheck(
+      builder: (context, trouble) => Rows(
         indent: 54,
         children: [
-          if (blocked)
+          if (trouble == Trouble.blocked)
             RowItem(
               leading: Icon(
                 CupertinoIcons.bell_slash_fill,

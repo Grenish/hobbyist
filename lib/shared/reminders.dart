@@ -19,25 +19,40 @@ const dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 Reminder newReminder(Store store) =>
     Reminder(id: store.freeReminderId, kind: ReminderKind.day, hour: 20);
 
-/// Saves [reminder], and asks for permission if it is going to need it.
+/// Saves [reminder], after asking for permission if it is going to need it.
 Future<void> saveReminder(Store store, Reminder reminder) async {
-  store.putReminder(reminder);
-  if (!reminder.on || await store.device.canNotify()) return;
-  await store.device.askToNotify();
+  try {
+    if (reminder.on && !await store.device.canNotify()) {
+      await store.device.askToNotify();
+    }
+  } finally {
+    store.putReminder(reminder);
+  }
 }
 
-/// Tells [builder] whether the phone keeps our reminders quiet. Looks again
+/// What stands between a reminder and its time.
+enum Trouble {
+  none,
+
+  /// The phone keeps our notifications quiet.
+  blocked,
+
+  /// They come, but maybe late.
+  late,
+}
+
+/// Tells [builder] what is wrong with the reminders, if any are on. Looks again
 /// when the app comes back, for example from the phone's settings.
-class NotifyCheck extends StatefulWidget {
-  const NotifyCheck({super.key, required this.builder});
-  final Widget Function(BuildContext context, bool blocked) builder;
+class ReminderCheck extends StatefulWidget {
+  const ReminderCheck({super.key, required this.builder});
+  final Widget Function(BuildContext context, Trouble trouble) builder;
 
   @override
-  State<NotifyCheck> createState() => _NotifyCheckState();
+  State<ReminderCheck> createState() => _ReminderCheckState();
 }
 
-class _NotifyCheckState extends State<NotifyCheck> {
-  bool _blocked = false;
+class _ReminderCheckState extends State<ReminderCheck> {
+  Trouble _trouble = Trouble.none;
   late final AppLifecycleListener _listener;
 
   @override
@@ -55,10 +70,14 @@ class _NotifyCheckState extends State<NotifyCheck> {
 
   Future<void> _check() async {
     final store = StoreScope.read(context);
-    final blocked =
-        store.data.reminders.any((r) => r.on) &&
-        !await store.device.canNotify();
-    if (mounted && blocked != _blocked) setState(() => _blocked = blocked);
+    final trouble = !store.data.reminders.any((r) => r.on)
+        ? Trouble.none
+        : !await store.device.canNotify()
+        ? Trouble.blocked
+        : !await store.device.isPunctual()
+        ? Trouble.late
+        : Trouble.none;
+    if (mounted && trouble != _trouble) setState(() => _trouble = trouble);
   }
 
   @override
@@ -68,5 +87,5 @@ class _NotifyCheckState extends State<NotifyCheck> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(context, _blocked);
+  Widget build(BuildContext context) => widget.builder(context, _trouble);
 }

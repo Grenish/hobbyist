@@ -24,10 +24,10 @@ class ReminderList extends StatelessWidget {
     final store = StoreScope.of(context);
     final scheme = Theme.of(context).colorScheme;
     final reminders = store.data.reminders;
-    return NotifyCheck(
-      builder: (context, blocked) => Segments(
+    return ReminderCheck(
+      builder: (context, trouble) => Segments(
         children: [
-          if (blocked)
+          if (trouble == Trouble.blocked)
             SegmentTile(
               color: scheme.errorContainer,
               leading: Icon(
@@ -37,6 +37,17 @@ class ReminderList extends StatelessWidget {
               title: 'Notifications are off',
               subtitle: 'Turn them on in your phone’s settings.',
               onTap: store.device.openNotificationSettings,
+            ),
+          if (trouble == Trouble.late)
+            SegmentTile(
+              color: scheme.tertiaryContainer,
+              leading: Icon(
+                Icons.alarm_rounded,
+                color: scheme.onTertiaryContainer,
+              ),
+              title: 'Reminders may come late',
+              subtitle: 'Allow exact alarms to get them on time.',
+              onTap: store.device.askToBePunctual,
             ),
           for (final r in reminders)
             SegmentTile(

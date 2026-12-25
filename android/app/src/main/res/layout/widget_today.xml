@@ -5,6 +5,7 @@
 
     <LinearLayout
         android:id="@android:id/background"
+        android:clipToOutline="true"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginTop="58dp"
@@ -54,7 +55,7 @@
         android:layout_width="69dp"
         android:layout_height="70dp"
         android:layout_gravity="top|end"
-        android:layout_marginEnd="22dp"
+        android:layout_marginEnd="30dp"
         android:importantForAccessibility="no"
         android:src="@drawable/sprout_peek" />
 </FrameLayout>

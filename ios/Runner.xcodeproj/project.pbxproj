@@ -35,13 +35,6 @@
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
 		};
-		C03BDBBCDD817DDB76414ADC /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
-			remoteInfo = Runner;
-		};
 		CFC13E7A48A2C361A401139C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
@@ -264,7 +257,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				7800492BC0A9F993A8F686C0 /* PBXTargetDependency */,
 			);
 			name = HobbyistUITests;
 			productName = HobbyistUITests;
@@ -308,10 +300,6 @@
 				TargetAttributes = {
 					331C8080294A63A400263BE5 = {
 						CreatedOnToolsVersion = 14.0;
-						TestTargetID = 97C146ED1CF9000F007C117D;
-					};
-					6A4CB4AEA0B2EA43F1F2F991 = {
-						CreatedOnToolsVersion = 16.0;
 						TestTargetID = 97C146ED1CF9000F007C117D;
 					};
 					97C146ED1CF9000F007C117D = {
@@ -468,12 +456,6 @@
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
 		};
-		7800492BC0A9F993A8F686C0 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = Runner;
-			target = 97C146ED1CF9000F007C117D /* Runner */;
-			targetProxy = C03BDBBCDD817DDB76414ADC /* PBXContainerItemProxy */;
-		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
@@ -583,7 +565,6 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Runner;
 			};
 			name = Profile;
 		};
@@ -646,7 +627,6 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Runner;
 			};
 			name = Release;
 		};
@@ -662,7 +642,6 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Runner;
 			};
 			name = Debug;
 		};
