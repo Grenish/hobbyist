@@ -63,7 +63,7 @@ class SettingsPage extends StatelessWidget {
                   context,
                   title: 'Erase everything?',
                   message:
-                      'Every logged day, review and promise will be deleted. '
+                      'Every logged day, review, promise and reminder will be deleted. '
                       'This cannot be undone.',
                   action: 'Erase',
                 );
