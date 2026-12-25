@@ -21,10 +21,9 @@ final class WidgetTests: XCTestCase {
     sleep(2)
 
     // In the gallery: Today medium, Today large, Sprout small.
-    try add(page: 1, named: "large")
-    picture("home-large")
     try add(page: 0, named: "medium")
     try add(page: 2, named: "small")
+    stopEditing()
     picture("home-before")
 
     let habit = home.buttons["Exercise"].firstMatch
@@ -40,6 +39,16 @@ final class WidgetTests: XCTestCase {
     sleep(4)
     picture("app-after")
     XCTAssert(shows(left), app.debugDescription)
+
+    XCUIDevice.shared.press(.home)
+    sleep(2)
+    try add(page: 1, named: "large")
+    stopEditing()
+    picture("home-large")
+    XCUIDevice.shared.appearance = .dark
+    sleep(4)
+    picture("home-dark")
+    XCUIDevice.shared.appearance = .light
   }
 
   /// Switches the reminder of tool/ios/seed.py on, waits for it and answers it
@@ -55,6 +64,11 @@ final class WidgetTests: XCTestCase {
     app.swipeUp()
     sleep(2)
     picture("app-settings")
+    app.buttons["Add a reminder"].firstMatch.tap()
+    sleep(2)
+    picture("app-new-reminder")
+    app.buttons["Back"].firstMatch.tap()
+    sleep(2)
     let toggle = app.switches["Reading (30 min)"].firstMatch
     XCTAssert(toggle.waitForExistence(timeout: 10), app.debugDescription)
     toggle.tap()
@@ -81,10 +95,14 @@ final class WidgetTests: XCTestCase {
     picture("app-after-done")
   }
 
-  /// Adds the widget on one page of our entry in the widget gallery.
+  /// Adds the widget on one page of our entry in the widget gallery. Leaves the
+  /// Home Screen in its editing mode, where the next one can be added.
   private func add(page: Int, named name: String) throws {
     if !home.buttons["Edit"].exists {
       home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 2)
+      // The menu of the icon or widget that was there.
+      let menu = home.buttons["Edit Home Screen"].firstMatch
+      if menu.waitForExistence(timeout: 2) { menu.tap() }
     }
     let edit = home.buttons["Edit"].firstMatch
     XCTAssert(edit.waitForExistence(timeout: 10), home.debugDescription)
@@ -112,8 +130,11 @@ final class WidgetTests: XCTestCase {
     XCTAssertNotNil(confirm, home.debugDescription)
     confirm?.tap()
     sleep(2)
+  }
+
+  private func stopEditing() {
     if home.buttons["Done"].exists { home.buttons["Done"].firstMatch.tap() }
-    sleep(1)
+    sleep(2)
   }
 
   private func shows(_ text: String) -> Bool {

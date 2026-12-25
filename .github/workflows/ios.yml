@@ -96,7 +96,10 @@ jobs:
 
       - name: Collect the pictures
         if: always()
-        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path pictures
+        run: |
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/result.xcresult" | cut -c1-600
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path all
+          python3 tool/ios/pictures.py all pictures
 
       - uses: actions/upload-artifact@v7
         if: always()

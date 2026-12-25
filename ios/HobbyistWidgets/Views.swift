@@ -59,6 +59,10 @@ private struct MediumView: View {
         ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
           HStack(alignment: .top, spacing: 6) {
             ForEach(row) { HabitButton(habit: $0, day: state.day) }
+            // Keeps the columns of a shorter second line under the first.
+            ForEach(row.count..<rows[0].count, id: \.self) { _ in
+              Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+            }
           }
         }
       }
@@ -87,10 +91,11 @@ private struct HabitButton: View {
           .foregroundStyle(ink)
           .frame(width: 42, height: 42)
           .background(fill, in: .circle)
-        Text(habit.name)
+        Text(shortName)
           .font(.system(size: 10, weight: .medium))
           .foregroundStyle(habit.done ? .secondary : .primary)
           .lineLimit(1)
+          .minimumScaleFactor(0.8)
       }
       .frame(maxWidth: .infinity)
       .contentShape(.rect)
@@ -98,6 +103,13 @@ private struct HabitButton: View {
     .buttonStyle(.plain)
     .accessibilityLabel(habit.name)
     .accessibilityValue(habit.done ? "Done" : "Not done")
+  }
+
+  /// "Reading (30 min)" does not fit under a button, "Reading" does.
+  private var shortName: String {
+    let short = habit.name.replacingOccurrences(
+      of: #"\s*\([^)]*\)$"#, with: "", options: .regularExpression)
+    return short.isEmpty ? habit.name : short
   }
 
   // A tinted home screen paints everything in one colour, so there only the
@@ -159,7 +171,7 @@ private struct HabitRow: View {
           .foregroundStyle(habit.done ? AnyShapeStyle(color) : AnyShapeStyle(.tertiary))
       }
       .padding(.horizontal, 12)
-      .frame(maxWidth: .infinity, maxHeight: 44)
+      .frame(maxWidth: .infinity, maxHeight: 52)
       .background(color.opacity(habit.done ? 0.18 : 0.08), in: .rect(cornerRadius: 13))
       .contentShape(.rect)
     }
