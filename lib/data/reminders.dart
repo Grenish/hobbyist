@@ -98,13 +98,13 @@ class Nudge {
     required this.reminder,
     required this.day,
     required this.title,
-    this.body,
+    required this.body,
   });
 
   final Reminder reminder;
   final DateTime day;
   final String title;
-  final String? body;
+  final String body;
 
   /// The same for a reminder and day every time, and different for any two
   /// within ten years.
@@ -151,27 +151,32 @@ List<Nudge> nudges(AppData data, DateTime now, {int limit = maxNudges}) {
 
 /// Title and text. They are written weeks ahead, so they never mention a
 /// score or a streak.
-(String, String?) wordsFor(Reminder r, AppData data) {
-  final own = r.message.isEmpty ? null : r.message;
-  switch (r.kind) {
-    case ReminderKind.habit:
-      final name = reminderHabit(r, data)?.name ?? 'your habit';
-      return own == null
-          ? ('Time for $name', 'Tick it off when you are done.')
-          : (own, name);
-    case ReminderKind.review:
-      return (
-        own ?? 'Your weekly review',
-        own == null ? 'Ten minutes to look back on the week.' : 'Weekly review',
-      );
-    case ReminderKind.day:
-      if (own != null) return (own, 'Open today’s list');
-      return switch (r.hour) {
-        < 12 => ('Today’s list is ready', 'Pick one habit and start there.'),
-        < 17 => ('How is today going?', 'There is still time for every habit.'),
-        _ => ('How did today go?', 'Tick off what you did.'),
-      };
+(String, String) wordsFor(Reminder r, AppData data) {
+  if (r.message.isNotEmpty) {
+    return (
+      r.kind == ReminderKind.day ? 'Today’s habits' : reminderName(r, data),
+      r.message,
+    );
   }
+  return switch (r.kind) {
+    ReminderKind.habit => (
+      'Time for ${reminderName(r, data)}',
+      'Tick it off when you are done.',
+    ),
+    ReminderKind.review => (
+      'Your weekly review',
+      'Ten minutes to look back on the week.',
+    ),
+    ReminderKind.day when r.hour < 12 => (
+      'Today’s list is ready',
+      'Pick one habit and start there.',
+    ),
+    ReminderKind.day when r.hour < 17 => (
+      'How is today going?',
+      'There is still time for every habit.',
+    ),
+    ReminderKind.day => ('How did today go?', 'Tick off what you did.'),
+  };
 }
 
 Habit? reminderHabit(Reminder r, AppData data) =>

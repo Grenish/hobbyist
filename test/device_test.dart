@@ -271,8 +271,8 @@ void main() {
       final d = data([]);
       expect(wordsFor(exercise, d).$1, 'Time for Exercise');
       expect(wordsFor(exercise.copyWith(message: 'Move!'), d), (
-        'Move!',
         'Exercise',
+        'Move!',
       ));
     });
 

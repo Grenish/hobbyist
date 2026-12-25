@@ -203,7 +203,7 @@ class _ReminderPageState extends State<ReminderPage> {
         const SectionTitle('Message'),
         PanelField(
           controller: _message,
-          hint: wordsFor(_draft.copyWith(message: ''), store.data).$1,
+          hint: wordsFor(_draft.copyWith(message: ''), store.data).$2,
           maxLines: 1,
           maxLength: 80,
         ),

@@ -225,7 +225,7 @@ class _ReminderPageState extends State<ReminderPage> {
           maxLength: 80,
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(
-            hintText: wordsFor(_draft.copyWith(message: ''), store.data).$1,
+            hintText: wordsFor(_draft.copyWith(message: ''), store.data).$2,
           ),
         ),
         const SizedBox(height: 24),

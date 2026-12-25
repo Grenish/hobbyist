@@ -224,7 +224,7 @@ Future<void> _schedule(AppData data) async {
     final n = wanted[p.id];
     if (n != null &&
         n.title == p.title &&
-        (n.body ?? '') == (p.body ?? '') &&
+        n.body == p.body &&
         _Payload.write(n, exact: exact) == p.payload) {
       wanted.remove(p.id);
     } else {
@@ -252,8 +252,7 @@ Future<void> _schedule(AppData data) async {
           priority: Priority.high,
           category: AndroidNotificationCategory.reminder,
           color: const Color(0xFF7C5CF0),
-          largeIcon: const DrawableResourceAndroidBitmap('sprout_wave'),
-          styleInformation: BigTextStyleInformation(n.body ?? ''),
+          styleInformation: BigTextStyleInformation(n.body),
           actions: [if (habit) const AndroidNotificationAction(_done, 'Done')],
         ),
         iOS: DarwinNotificationDetails(
