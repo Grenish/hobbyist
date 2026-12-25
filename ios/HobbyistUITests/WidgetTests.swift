@@ -15,6 +15,13 @@ final class WidgetTests: XCTestCase {
     XCTAssert(app.wait(for: .runningForeground, timeout: 30))
     sleep(5)
     picture("app-today")
+    for tab in ["Progress", "Reviews", "Today"] {
+      app.descendants(matching: .any)
+        .matching(NSPredicate(format: "label BEGINSWITH %@", tab)).allElementsBoundByIndex
+        .last { $0.isHittable }?.tap()
+      sleep(2)
+      if tab != "Today" { picture("app-\(tab.lowercased())") }
+    }
     // The other test may have ticked one already.
     let left = shows("4 to go") ? "3 to go" : "4 to go"
     XCUIDevice.shared.press(.home)
@@ -45,10 +52,6 @@ final class WidgetTests: XCTestCase {
     try add(page: 1, named: "large")
     stopEditing()
     picture("home-large")
-    XCUIDevice.shared.appearance = .dark
-    sleep(4)
-    picture("home-dark")
-    XCUIDevice.shared.appearance = .light
   }
 
   /// Switches the reminder of tool/ios/seed.py on, waits for it and answers it
@@ -78,6 +81,9 @@ final class WidgetTests: XCTestCase {
     allow.tap()
     sleep(2)
     XCUIDevice.shared.press(.home)
+    sleep(1)
+    // Away from the page that shows the icon of this test.
+    home.swipeRight()
 
     let banner = home.descendants(matching: .any)
       .containing(NSPredicate(format: "label CONTAINS 'One chapter before bed'")).firstMatch

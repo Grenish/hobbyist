@@ -100,6 +100,10 @@ jobs:
           xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/result.xcresult" | cut -c1-600
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path all
           python3 tool/ios/pictures.py all pictures
+          # The widgets are still on the Home Screen.
+          xcrun simctl ui "$SIMULATOR" appearance dark
+          sleep 8
+          xcrun simctl io "$SIMULATOR" screenshot pictures/home-dark.png
 
       - uses: actions/upload-artifact@v7
         if: always()
