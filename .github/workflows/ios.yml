@@ -3,6 +3,7 @@ name: iOS build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -36,11 +37,35 @@ jobs:
         run: flutter build ios --release --no-codesign --no-pub
 
       - name: Archive the app bundle
-        run: tar -czf hobby-ios-unsigned.tar.gz -C build/ios/iphoneos Runner.app
+        run: |
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry hobbyist-ios-unsigned.ipa Payload
 
       - uses: actions/upload-artifact@v7
         with:
-          name: hobby-ios-unsigned
-          path: hobby-ios-unsigned.tar.gz
+          name: hobbyist-ios-unsigned
+          path: hobbyist-ios-unsigned.ipa
           if-no-files-found: error
           retention-days: 7
+
+  # A version tag puts the app on that version's release page.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: hobbyist-ios-unsigned
+
+      - run: |
+          mv hobbyist-ios-unsigned.ipa "hobbyist-release-$TAG.ipa"
+          gh release view "$TAG" || gh release create "$TAG" --verify-tag --title "Hobbyist $TAG"
+          gh release upload "$TAG" "hobbyist-release-$TAG.ipa" --clobber

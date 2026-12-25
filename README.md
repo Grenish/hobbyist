@@ -10,6 +10,7 @@ reviews and ten rules. Everything is saved in one file on the device.
 - `lib/shared`: rings, calendar, charts and Sprout, the onboarding character
 - `tool/sprout`: the Blender script Sprout is rendered with. Run
   `tool/sprout/build.sh` after changing it to renew `assets/sprout`
+  and the app icons
 
 ## Run on a phone or emulator
 
@@ -40,9 +41,26 @@ flutter test
 ## iOS build on GitHub Actions
 
 The [iOS workflow](.github/workflows/ios.yml) runs on pull requests, pushes
-to `main`, and manual runs from the Actions tab. It runs analysis and tests,
-then builds an unsigned iOS release on macOS.
+to `main`, version tags, and manual runs from the Actions tab. It runs analysis
+and tests, then builds an unsigned iOS release on macOS.
 
-Download `hobby-ios-unsigned` from a successful run within seven days.
-The archive contains `Runner.app`. Installing on an iPhone or distributing
-through TestFlight requires Apple signing and provisioning.
+The app is under Artifacts at the bottom of the run's page for seven days, as
+`hobbyist-ios-unsigned`. Installing it on an iPhone or distributing it through
+TestFlight requires Apple signing and provisioning.
+
+## Release a version
+
+1. Raise `version` in `pubspec.yaml`, including the number after the `+`.
+2. Build the Android app:
+
+   ```sh
+   flutter build apk --release --target-platform android-arm,android-arm64
+   ```
+
+3. Create a release tagged `v` plus the version, and attach the APK as
+   `hobbyist-release-v<version>.apk`. The iOS workflow adds the unsigned
+   `hobbyist-release-v<version>.ipa` a few minutes later.
+
+The Android release key is not in this repository. `android/key.properties`
+points to it with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
+Without that file, release builds use the debug key and must not be published.

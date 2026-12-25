@@ -1,4 +1,4 @@
-package com.example.hobby
+package com.grenish.hobbyist
 
 import io.flutter.embedding.android.FlutterActivity
 

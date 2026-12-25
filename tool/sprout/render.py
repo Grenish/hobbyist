@@ -2,7 +2,7 @@
 
     blender -b -P render.py -- <pose> <output folder> [frame ...]
 
-Poses: wave, peek, read. Without frame numbers it renders the whole loop and,
+Poses: wave, peek, read, and icon, which has just one frame. Without frame numbers it renders the whole loop and,
 as a picture of its own, the shadow on the floor ("shadow" for just that).
 See build.sh for turning the frames into the app's images.
 """
@@ -18,7 +18,7 @@ from mathutils import Vector
 
 FPS, SECONDS = 20, 4
 FRAMES = FPS * SECONDS
-SIZE = {"wave": (760, 800), "peek": (640, 480), "read": (760, 760)}
+SIZE = {"wave": (760, 800), "peek": (640, 480), "read": (760, 760), "icon": (1536, 1536)}
 
 pose, out, *only = sys.argv[sys.argv.index("--") + 1 :]
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -218,14 +218,14 @@ def smile(z=2.27):
         ball(at, (0.028,) * 3, EYE)
 
 
-def leaves(t):
+def leaves(t, stem=0.55):
     """Two leaves that lag a little behind the body."""
     tip = 0.05 + 0.05 * cycle(t, 1, -0.12)
-    limb((0, 0, 3.2), (tip, 0, 3.75), 0.075, LEAF)
+    limb((0, 0, 3.2), (tip, 0, 3.2 + stem), 0.075, LEAF)
     for s in (1, -1):
         lift = 0.55 + 0.10 * cycle(t, 2, -0.1 if s > 0 else 0.0)
         ball(
-            (tip + 0.48 * s * math.cos(lift - 0.55), 0, 3.98 + 0.3 * (lift - 0.55)),
+            (tip + 0.48 * s * math.cos(lift - 0.55), 0, 3.43 + stem + 0.3 * (lift - 0.55)),
             (0.52, 0.2, 0.27),
             LEAF,
             (0, -s * lift, 0.18 * s),
@@ -345,9 +345,26 @@ def read(t):
     coin((1.74, -0.5, 1.72 + 0.1 * cycle(t, 1)), (0.12, 0, 2 * math.pi * t / SECONDS + 0.4), 0.42)
 
 
+def icon(t):
+    """Face on, close up. The middle two thirds is what an icon shows."""
+    parts = torso()
+    for s in (-1, 1):
+        parts += limb((s * 0.95, -0.15, 1.62), (s * 1.40, -0.40, 2.36), 0.26)
+    fuse(parts, SKIN)
+    ball((0, -0.60, 1.10), (0.86, 0.62, 0.80), BELLY)
+    eyes(t)
+    cheeks()
+    laugh()
+    leaves(t, 0.34)
+
+
+POSES = {"wave": wave, "peek": peek, "read": read, "icon": icon}
+FLOOR = pose in ("wave", "read")
+
+
 # -------------------------------------------------------------------- stage
 def stage():
-    if pose != "peek":
+    if FLOOR:
         bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -0.03))
         bpy.context.object.is_shadow_catcher = True
 
@@ -370,6 +387,7 @@ def stage():
         "wave": (2.7, 72, 2.02),
         "peek": (2.75, 86, 2.72),
         "read": (2.7, 78, 2.0),
+        "icon": (2.7, 69, 2.60),
     }[pose]
     cam.location, cam.data.lens = (0, -11, z), lens
     cam.rotation_euler = (
@@ -437,18 +455,20 @@ def draw(name, t, shadow_only=False):
     for kind in (bpy.data.meshes, bpy.data.curves, bpy.data.lights, bpy.data.cameras):
         for data in list(kind):
             kind.remove(data)
-    {"wave": wave, "peek": peek, "read": read}[pose](t)
+    POSES[pose](t)
     if shadow_only:
         for o in bpy.data.objects:
             o.visible_camera = False
     stage()
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
-    if pose != "peek":
+    if FLOOR:
         fade_shadow(path)
 
 
-for frame in [f for f in only if f != "shadow"] or ([] if only else range(FRAMES)):
+for frame in [f for f in only if f != "shadow"] or (
+    [] if only else range(1 if pose == "icon" else FRAMES)
+):
     draw(f"{int(frame):03}", int(frame) / FPS)
-if pose != "peek" and (not only or "shadow" in only):
+if FLOOR and (not only or "shadow" in only):
     draw("shadow", 0, shadow_only=True)
