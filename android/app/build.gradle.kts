@@ -49,6 +49,13 @@ android {
         }
     }
 
+    // A plugin always brings one x86_64 library. In an APK built for ARM only it
+    // makes an Intel device look there for Flutter too, and crash, where it could
+    // have run the ARM code.
+    if (findProperty("target-platform")?.toString()?.contains("x64") == false) {
+        packaging.jniLibs.excludes += "lib/x86_64/**"
+    }
+
     buildTypes {
         release {
             // Without the release key the build still runs, but only with the
