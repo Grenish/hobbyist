@@ -1,0 +1,26 @@
+name: hobby
+description: "A daily habit tracker with a weekly review."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  cupertino_icons: ^2.0.0
+  cupertino_ui: ^1.1.8
+  flutter:
+    sdk: flutter
+  liquid_glass_widgets: ^1.33.0
+  material_ui: ^1.14.0
+  path_provider: ^2.1.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/sprout/
